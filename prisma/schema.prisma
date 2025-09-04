@@ -1,0 +1,185 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// --- Auth (admin only, sederhana) ---
+model User {
+  id          Int      @id @default(autoincrement())
+  email       String   @unique @db.VarChar(120)
+  password    String   @db.VarChar(255)
+  role        String   @default("admin") // bisa enum kalau perlu
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@map("users")
+}
+
+// --- HOME ---
+model HomeCarouselItem {
+  id          Int      @id @default(autoincrement())
+  image_url   String   @db.VarChar(255)
+  alt_text    String?  @db.VarChar(150)
+  link_url    String?  @db.VarChar(255)
+  sort_order  Int      @default(0)
+  is_published Boolean @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  
+  @@map("home-carousel")
+}
+
+model Testimonial {
+  id          Int      @id @default(autoincrement())
+  author_name String   @db.VarChar(100)
+  role_title  String?  @db.VarChar(100)
+  quote       String   @db.Text
+  avatar_url  String?  @db.VarChar(255)
+  sort_order  Int      @default(0)
+  is_published Boolean @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  
+  @@map("testimonial")
+}
+
+model Sponsor {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(120)
+  logo_url     String   @db.VarChar(255)
+  website_url  String?  @db.VarChar(255)
+  tier         String?  @db.VarChar(50) // gold/silver/partner (opsional)
+  sort_order   Int      @default(0)
+  is_published Boolean  @default(true)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  
+  @@map("sponsor")
+}
+
+model SponsorBanner {
+  id           Int      @id @default(autoincrement())
+  image_url    String   @db.VarChar(255)
+  link_url     String?  @db.VarChar(255)
+  sort_order   Int      @default(0)
+  is_published Boolean  @default(true)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  
+  @@map("banner-sponsor")
+}
+
+// --- ABOUT ---
+model Program {
+  id           Int      @id @default(autoincrement())
+  title        String   @db.VarChar(120)
+  subtitle     String?  @db.VarChar(150)
+  description  String   @db.Text
+  icon_url     String?  @db.VarChar(255)
+  sort_order   Int      @default(0)
+  is_published Boolean  @default(true)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  
+  @@map("program")
+}
+
+// --- EVENTS ---
+model Event {
+  id            Int      @id @default(autoincrement())
+  title         String   @db.VarChar(150)
+  slug          String   @unique @db.VarChar(160)
+  description   String?  @db.Text
+  start_date    DateTime
+  end_date      DateTime?
+  location_name String?  @db.VarChar(150)
+  address       String?  @db.VarChar(255)
+  hero_image_url String? @db.VarChar(255)
+  form_url      String   @db.Text
+  is_featured   Boolean  @default(false)  // untuk home highlight
+  is_published  Boolean  @default(true)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  @@map("event-scheduled")
+}
+
+model MainEvent {
+  id            Int      @id @default(autoincrement())
+  title         String   @db.VarChar(150)
+  slug          String   @unique @db.VarChar(160)
+  description   String?  @db.Text
+  location_name String?  @db.VarChar(150)
+  address       String?  @db.VarChar(255)
+  hero_image_url String? @db.VarChar(255)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  @@map("main-event")
+}
+
+// --- GALLERY ---
+model Album {
+  id           Int      @id @default(autoincrement())
+  title        String   @db.VarChar(120)
+  description  String?  @db.Text
+  cover_url    String?  @db.VarChar(255)
+  sort_order   Int      @default(0)
+  is_published Boolean  @default(true)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  photos       Photo[]
+  @@map("album")
+}
+
+model Photo {
+  id          Int      @id @default(autoincrement())
+  album_id    Int
+  album       Album    @relation(fields: [album_id], references: [id])
+  image_url   String   @db.VarChar(255)
+  caption     String?  @db.VarChar(150)
+  sort_order  Int      @default(0)
+  is_published Boolean @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@map("photos")
+}
+
+// --- NEWS (external links) ---
+model NewsLink {
+  id            Int      @id @default(autoincrement())
+  title         String   @db.VarChar(160)
+  excerpt       String?  @db.VarChar(220) // “sekilas”
+  source_name   String?  @db.VarChar(120)
+  source_url    String   @db.VarChar(255) // klik “more” ke sini
+  image_url     String?  @db.VarChar(255)
+  published_at  DateTime?
+  sort_order    Int      @default(0)
+  is_published  Boolean  @default(true)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  @@map("news")
+}
+
+// --- CONTACT ---
+model ContactMessage {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(120)
+  email       String   @db.VarChar(120)
+  phone       String?  @db.VarChar(30)
+  message     String   @db.Text
+  status      String   @default("new") // new|read|archived
+  created_at  DateTime @default(now())
+  @@map("contact")
+}
