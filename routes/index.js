@@ -16,6 +16,7 @@ const carouselUploader = createUploader('carousel');
 const testimonialUploader = createUploader('avatar-testi');
 const bannerUploader = createUploader('sponsor-banner');
 const sponsorUploader = createUploader('sponsor-logo');
+const mainEventUploader = createUploader('main-events');
 
 const router = Router();
 
@@ -56,6 +57,11 @@ router.post('/home/sponsor-banners', authenticateAdmin, bannerUploader.single('i
 router.put('/home/sponsor-banners/:id', authenticateAdmin, bannerUploader.single('image_url'), homeController.updateBanner);
 router.delete('/home/sponsor-banners/:id', authenticateAdmin, homeController.deleteBanner);
 
+// Admin: Main event
+router.get('/home/main-events', authenticateAdmin, homeController.getAllMainEvents);
+router.post('/home/main-events', authenticateAdmin, mainEventUploader.single('hero_image_url'), homeController.createMainEvent);
+router.put('/home/main-events/:id', authenticateAdmin, mainEventUploader.single('hero_image_url'), homeController.updateMainEvent);
+router.delete('/home/main-events/:id', authenticateAdmin, homeController.deleteMainEvent);
 
 // // =================================================================
 // // ABOUT (PROGRAMS) ROUTES

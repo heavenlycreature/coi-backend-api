@@ -69,6 +69,7 @@ model Sponsor {
 
 model SponsorBanner {
   id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(120)
   image_url    String   @db.VarChar(255)
   link_url     String?  @db.VarChar(255)
   sort_order   Int      @default(0)
@@ -116,7 +117,7 @@ model Event {
 model MainEvent {
   id            Int      @id @default(autoincrement())
   title         String   @db.VarChar(150)
-  slug          String   @unique @db.VarChar(160)
+  subtitle      String   @db.Text
   description   String?  @db.Text
   location_name String?  @db.VarChar(150)
   address       String?  @db.VarChar(255)

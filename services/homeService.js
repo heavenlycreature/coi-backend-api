@@ -16,10 +16,12 @@ export const fetchHomePageData = async () => {
             where: { is_published: true },
             orderBy: { sort_order: 'asc' },
         }),
-        prisma.mainEvent.findMany(),
         prisma.sponsor.findMany({
             where: { is_published: true },
             orderBy: { sort_order: 'asc' },
+        }),
+        prisma.mainEvent.findMany({
+            orderBy: { created_at: 'desc' },
         }),
         prisma.sponsorBanner.findMany({
             where: { is_published: true },
