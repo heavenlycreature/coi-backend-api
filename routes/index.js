@@ -6,7 +6,7 @@ import {createUploader} from '../middleware/upload.js';
 import * as authController from '../controllers/auth/authController.js';
 import * as homeController from '../controllers/admin/homeController.js';
 import * as aboutController from '../controllers/admin/aboutController.js';
-// import * as eventController from '../controllers/eventController.js';
+import * as eventController from '../controllers/admin/eventController.js';
 // import * as galleryController from '../controllers/galleryController.js';
 // import * as newsController from '../controllers/newsController.js';
 // import * as contactController from '../controllers/contactController.js';
@@ -17,6 +17,8 @@ const testimonialUploader = createUploader('avatar-testi');
 const bannerUploader = createUploader('sponsor-banner');
 const sponsorUploader = createUploader('sponsor-logo');
 const mainEventUploader = createUploader('main-events');
+const eventUploader = createUploader('events-scheduled');
+const programUploader = createUploader('programs');
 
 const router = Router();
 
@@ -66,30 +68,30 @@ router.delete('/home/main-events/:id', authenticateAdmin, homeController.deleteM
 // // =================================================================
 // // ABOUT (PROGRAMS) ROUTES
 // // =================================================================
-// // Public
-// router.get('/programs', aboutController.getAllPrograms);
+// Public
+router.get('/programs', aboutController.getPublicPrograms);
 
-// // Admin
-// router.get('/programs/admin', authenticateAdmin, aboutController.aboutController.getAll);
-// // router.get('/programs/admin/:id', authenticateAdmin, aboutController.getProgramById);
-// router.post('/programs', authenticateAdmin, upload.single('icon_url'), aboutController.aboutController.create);
-// router.put('/programs/:id', authenticateAdmin, upload.single('icon_url'), aboutController.aboutController.update);
-// router.delete('/programs/:id', authenticateAdmin, aboutController.aboutController.delete);
+// Admin
+router.get('/admin/programs', authenticateAdmin, aboutController.getAllProgramsAdmin);
+// router.get('/programs/admin/:id', authenticateAdmin, aboutController.getProgramById);
+router.post('/admin/programs', authenticateAdmin, programUploader.single('icon_url'), aboutController.createProgram);
+router.put('/admin/programs/:id', authenticateAdmin, programUploader.single('icon_url'), aboutController.updateProgram);
+router.delete('/admin/programs/:id', authenticateAdmin, aboutController.deleteProgram);
 
 
 // // =================================================================
 // // EVENT ROUTES
 // // =================================================================
 // // Public
-// router.get('/events', eventController.getAllEventsPublic);
+router.get('/events', eventController.getPublicEvents);
 // router.get('/events/:slug', eventController.getEventBySlug);
 
 // // Admin
-// router.get('/events/admin', authenticateAdmin, eventController.getAllEventsAdmin);
-// router.get('/events/admin/:id', authenticateAdmin, eventController.getEventByIdForAdmin);
-// router.post('/events', authenticateAdmin, upload.single('hero_image_url'), eventController.createEvent);
-// router.put('/events/:id', authenticateAdmin, upload.single('hero_image_url'), eventController.updateEvent);
-// router.delete('/events/:id', authenticateAdmin, eventController.deleteEvent);
+router.get('/admin/events', authenticateAdmin, eventController.getAllEvents);
+// router.get('/admin/events/:id', authenticateAdmin, eventController.getEventByIdForAdmin);
+router.post('/admin/events', authenticateAdmin, eventUploader.single('hero_image_url'), eventController.createEvent);
+router.put('/admin/events/:id', authenticateAdmin, eventUploader.single('hero_image_url'), eventController.updateEvent);
+router.delete('/admin/events/:id', authenticateAdmin, eventController.deleteEvent);
 
 
 // // =================================================================
